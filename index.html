@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soso's Dreamland 💗</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Tahoma,Arial,sans-serif;
+ background:linear-gradient(135deg,#ffe1ed,#f4e5ff,#fff8fc);
+ color:#713c59;text-align:center;min-height:100vh;
+}
+header{padding:35px 12px}
+h1{font-size:clamp(30px,8vw,48px);color:#c94f83}
+.panel{
+ background:#ffffffdf;border-radius:24px;
+ padding:22px;margin:18px auto;max-width:850px;
+ box-shadow:0 8px 25px #b95b8520;
+}
+h2{color:#b83b70}
+button{
+ border:0;border-radius:16px;padding:13px 20px;
+ margin:6px;background:linear-gradient(135deg,#ff8fba,#bd82d9);
+ color:white;font-size:16px;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.4}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{background:#fff0f6;color:#9b456d;padding:10px 3px}
+.day.active{background:#c84f86;color:white}
+#gameArea{line-height:2;min-height:100px}
+.answer{display:block;width:100%;background:#fff0f6;color:#853c60}
+.heart{position:fixed;bottom:-30px;animation:float 9s linear infinite;pointer-events:none}
+@keyframes float{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+footer{padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎀 Soso's Dreamland 🎀</h1>
+<p>عالم سوسو السحري… مليان حب وألعاب ومفاجآت 💗</p>
+</header>
+
+<main>
+<section class="panel">
+<h2>أهلاً بالأميرة سوسو 👑</h2>
+<p>كل يوم إلك مرحلة جديدة ومفاجأة حلوة!</p>
+<p id="todayInfo"></p>
+<div class="days" id="days"></div>
+</section>
+
+<section class="panel">
+<h2 id="stageTitle">مرحلتك اليومية ✨</h2>
+<p id="stageText">اختاري يومك من التقويم.</p>
+<div id="gameArea">💗 اختاري المرحلة لبدء اللعب.</div>
+<div id="progress"></div>
+</section>
+
+<section class="panel">
+<h2>💌 رسالة من راشد</h2>
+<p>
+يا سوسو، بتستاهلي الفرح والدلال وكل الأشياء الحلوة.
+بتمنى كل يوم يكون عندك سبب جديد تبتسمي عشانه.
+خلي أحلامك كبيرة، وإنتِ قدها ❤️
+</p>
+</section>
+
+<section class="panel" id="birthday" hidden>
+<h2>🎂 عيد ميلاد سعيد يا سوسو! 🎂</h2>
+<div style="font-size:65px">👑🎉🎂💐🎁</div>
+<p>كل سنة وإنتِ بألف خير يا أميرة الأحلام!</p>
+<p>يا رب تكون سنتك الجديدة مليانة فرح ونجاح وأمنيات تتحقق ❤️</p>
+<p>من راشد، بكل المحبة والاحترام.</p>
+</section>
+</main>
+
+<footer>صُنع بحب لسوسو 💗</footer>
+
+<script>
+const start=new Date(2026,11,8);
+const totalDays=365;
+const now=new Date();
+now.setHours(0,0,0,0);
+
+const dayIndex=Math.floor((now-start)/86400000)+1;
+const available=Math.max(0,Math.min(totalDays,dayIndex));
+
+document.getElementById("todayInfo").textContent=
+available===0?"البداية يوم 8/12/2026 💗":
+`اليوم رقم ${available} من 365 — استمتعي يا أميرة!`;
+
+const days=document.getElementById("days");
+
+for(let i=1;i<=totalDays;i++){
+ const b=document.createElement("button");
+ b.className="day"+(i===available?" active":"");
+ b.textContent=i;
+ b.disabled=i>available;
+ b.onclick=()=>openDay(i);
+ days.appendChild(b);
+}
+
+const games=[
+ {q:"اختاري القلب الوردي 💗",a:["💗","💙","🖤"],c:0,w:"قلبك وردي مثل روحك!"},
+ {q:"كم يساوي 5 + 7 ؟",a:["10","12","14"],c:1,w:"شطورة! إجابة صحيحة."},
+ {q:"أي واحد منهم نجمة؟",a:["🌸","⭐","🎀"],c:1,w:"نجمة مثل سوسو!"},
+ {q:"اختاري هدية 🎁",a:["🎁","🍋","🚲"],c:0,w:"تستاهلي كل الهدايا!"},
+ {q:"ما لون الفستان الملكي؟",a:["أحمر ❤️","أخضر 💚","أزرق 💙"],c:0,w:"الأميرة سوسو!"}
+];
+
+function openDay(n){
+ document.getElementById("stageTitle").textContent=
+ `المرحلة ${n} 👑`;
+ document.getElementById("stageText").textContent=
+ "جاوبي على اللعبة لتحصلي على قلب!";
+ const game=games[(n-1)%games.length];
+ const area=document.getElementById("gameArea");
+ area.innerHTML=`<h3>${game.q}</h3>`;
+
+ game.a.forEach((answer,i)=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=answer;
+  b.onclick=()=>{
+   if(i===game.c){
+    area.innerHTML=`<h3>🎉 ${game.w}</h3><p>ربحتي قلب حب 💗</p>`;
+   }else{
+    area.insertAdjacentHTML("beforeend",
+    "<p>حاولي مرة ثانية يا أميرة 🌷</p>");
+   }
+  };
+  area.appendChild(b);
+ });
+ document.getElementById("progress").textContent=
+ `المرحلة ${n} من 365`;
+}
+
+if(now.getFullYear()===2026&&
+ now.getMonth()===11&&now.getDate()===22){
+ document.getElementById("birthday").hidden=false;
+}
+
+for(let i=0;i<15;i++){
+ const s=document.createElement("span");
+ s.className="heart";
+ s.textContent=["💗","✨","🌸"][i%3];
+ s.style.left=(Math.random()*100)+"%";
+ s.style.animationDelay=(Math.random()*8)+"s";
+ document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
